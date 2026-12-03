@@ -92,6 +92,33 @@
     .answer-option:hover { border-color: #6c8caf; background: #f5f8fc; }
     .answer-option input { width: 1.15rem; height: 1.15rem; margin: .18rem 0 0; flex: 0 0 auto; }
     .answer-option span { line-height: 1.45; }
+    .game-panel { margin: 1.2rem 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .fill-sentence { font-size: 1.15rem; line-height: 2.3; }
+    .blank-input { display: inline-block; width: min(13rem, 45vw); min-height: 42px; margin: 0 .2rem; padding: .35rem .55rem; border: 2px solid #91a9c4; border-radius: 7px; background: #fff; }
+    .brainstorm-form { display: flex; gap: .65rem; align-items: end; flex-wrap: wrap; }
+    .brainstorm-form label { flex: 1 1 250px; margin: .4rem 0 0; }
+    .brainstorm-form input { width: 100%; min-height: 46px; margin-top: .3rem; padding: .6rem .7rem; border: 1px solid #9eb0c5; border-radius: 8px; }
+    .idea-board { display: flex; flex-wrap: wrap; gap: .55rem; min-height: 3.4rem; margin: 1rem 0; padding: .8rem; border: 2px dashed #9bb0c8; border-radius: 10px; background: #fff; }
+    .idea-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .6rem; border: 1px solid #b8c8d9; border-radius: 99px; background: #eaf1f9; color: #244262; }
+    .idea-chip button { min-height: 28px; padding: .1rem .4rem; border: 0; border-radius: 50%; }
+    .card-bank { display: flex; flex-wrap: wrap; gap: .65rem; margin: .7rem 0 1.1rem; padding: .9rem; border: 1px dashed #9eb3cb; border-radius: 10px; background: #f2f6fb; }
+    .drag-card { min-height: 42px; color: #183d69; border-color: #9fb4cd; background: #e4edf8; cursor: grab; }
+    .drag-card:active { cursor: grabbing; }
+    .match-list { display: grid; gap: .75rem; }
+    .match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, .9fr); gap: .8rem; align-items: center; padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .match-prompt { font-weight: 700; }
+    .match-target { min-height: 48px; padding: .55rem; border: 2px dashed #9fb4cd; border-radius: 9px; background: #f8fafc; }
+    .match-target select, .matrix-select { width: 100%; min-height: 44px; padding: .5rem .65rem; color: var(--ink); border: 1px solid #9fb0c4; border-radius: 7px; background: #fff; }
+    .crossword-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    .clue-card { padding: .8rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .clue-heading { display: flex; align-items: baseline; gap: .55rem; margin-bottom: .45rem; }
+    .direction { color: #365a82; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .clue-card label { margin: 0; }
+    .clue-card input { width: 100%; min-height: 44px; margin-top: .4rem; padding: .55rem .65rem; border: 1px solid #9fb0c4; border-radius: 7px; }
+    .matrix-select { min-width: 8rem; }
+    .matrix-cell-feedback { display: block; margin-top: .25rem; color: var(--muted); font-size: .82rem; }
+    .matrix-row-note { margin: .5rem 0; padding: .65rem .75rem; border-radius: 8px; background: #f1f6fb; }
+    .matrix-row-note strong { display: block; }
     .feedback { margin: .8rem 0 0; padding: .8rem .9rem; border-radius: 9px; }
     .feedback.correct { color: #124b39; background: var(--pale-green); border: 1px solid #9bcbb7; }
     .feedback.incorrect { color: #69252b; background: var(--pale-red); border: 1px solid #e3afb3; }
@@ -128,6 +155,10 @@
       .button-row .right { flex-wrap: wrap; }
       .button-row button { flex: 1; }
       .button-row > button { flex: 1; }
+      .match-row { grid-template-columns: 1fr; }
+      .crossword-grid { grid-template-columns: 1fr; }
+      .brainstorm-form button { flex: 1; }
+      .matrix-select { min-width: 7.5rem; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
@@ -158,73 +189,74 @@
     const progress = document.getElementById('progress');
     const progressText = document.getElementById('progressText');
     const modeText = document.getElementById('modeText');
-    const state = { started: false, mode: 'group', step: 0, checked: Object.create(null), selections: Object.create(null) };
+    const state = {
+      started: false, mode: 'group', step: 0,
+      checked: Object.create(null), selections: Object.create(null),
+      entries: Object.create(null), matches: Object.create(null), matrix: Object.create(null), ideas: [], showModelIdeas: false
+    };
 
     const steps = [
       {
-        id: 'warmup', kind: 'Warm-up · 4 minutes', title: 'What do we mean by anaemia?',
-        intro: 'Start with the person and the pattern. Anaemia is a finding that needs an explanation, not a diagnosis in itself.',
-        questions: [
-          { prompt: 'Which statement best describes anaemia?', options: [
-            'A low haemoglobin concentration for the relevant reference range, which may reduce the blood’s oxygen-carrying capacity.',
-            'A low red cell count in every person, regardless of haemoglobin or context.',
-            'A disease caused only by iron deficiency.'
-          ], answer: 0, feedback: 'Anaemia is defined by a haemoglobin concentration below the appropriate reference range. The cause still needs to be considered; iron deficiency is only one possibility.' },
-          { prompt: 'Which is the most useful first response to a person reporting fatigue and dizziness?', options: [
-            'Assume they have anaemia and start iron.',
-            'Clarify the symptoms, look for relevant history and examination findings, and consider a full blood count in context.',
-            'Use pallor alone to decide whether anaemia is present.'
-          ], answer: 1, feedback: 'Symptoms such as fatigue and dizziness are common and non-specific. Build a clinical picture, check for urgent features and use tests to support, not replace, reasoning.' }
-        ]
+        id: 'warmup', type: 'fill', kind: 'Warm-up · Fill in the blanks · 3 minutes', title: 'Start with the language',
+        intro: 'Complete the short statements, then compare your answers with the explanations.',
+        blanks: [
+          { id: 'hb', prompt: 'Anaemia is defined by a low concentration of ___ in blood.', answers: ['haemoglobin', 'hb'], explanation: 'Haemoglobin is interpreted against the relevant reference range.' },
+          { id: 'rbc', prompt: 'Red cells are also called ___.', answers: ['erythrocytes', 'red cells', 'red blood cells'], explanation: 'Erythrocyte is another term for a red blood cell.' },
+          { id: 'mcv', prompt: 'Average red-cell size is summarised by the ___.', answers: ['mcv', 'mean cell volume'], explanation: 'MCV helps organise the differential into microcytic, normocytic or macrocytic patterns.' }
+        ],
+        takeaway: 'Anaemia is a finding, not a cause. Fatigue, dizziness, breathlessness and pallor can have other explanations too.'
       },
       {
-        id: 'match', kind: 'Game 1 · Match the mechanism', title: 'What might cause anaemia?',
-        intro: 'Match each clinical pattern to the most fitting broad mechanism. More than one cause may be possible in a real person.',
-        questions: [
-          { prompt: 'Heavy menstrual bleeding with a low ferritin', options: ['Reduced red cell production from iron deficiency', 'Increased red cell destruction', 'Bone marrow failure'], answer: 0, feedback: 'Ongoing blood loss can deplete iron stores and reduce haemoglobin production.' },
-          { prompt: 'Chronic kidney disease with reduced erythropoietin production', options: ['Reduced red cell production', 'Increased red cell destruction', 'Inherited abnormal haemoglobin'], answer: 0, feedback: 'Chronic kidney disease can contribute to anaemia through reduced erythropoietin and other mechanisms.' },
-          { prompt: 'Raised reticulocytes with jaundice and a history of episodic crises', options: ['Increased red cell destruction', 'Iron deficiency', 'Vitamin B12 deficiency'], answer: 0, feedback: 'Haemolysis increases red cell turnover. Reticulocytes may rise if the marrow can respond; jaundice can reflect increased bilirubin.' },
-          { prompt: 'Anaemia with low white cells and low platelets', options: ['Possible bone marrow failure or infiltration', 'Isolated iron deficiency as the only possibility', 'A normal FBC pattern'], answer: 0, feedback: 'More than one blood cell line affected raises concern for a marrow process, among other possibilities, and needs clinical assessment.' },
-          { prompt: 'Long-standing microcytosis with a family history and relatively preserved red cell count', options: ['An inherited haemoglobin disorder may be considered', 'Acute blood loss is certain', 'Pernicious anaemia is confirmed'], answer: 0, feedback: 'Thalassaemia trait and other inherited disorders can cause microcytosis. History and appropriate testing help distinguish them from iron deficiency.' }
-        ]
+        id: 'brainstorm', type: 'brainstorm', kind: 'Game 1 · Brainstorm · 3 minutes', title: 'What causes anaemia?',
+        intro: 'In your group, name as many different causes or types of anaemia as you can. Add brief ideas to the board, then reveal the example categories.',
+        modelIdeas: ['Blood loss', 'Iron deficiency', 'Vitamin B12 or folate deficiency', 'Chronic inflammation or kidney disease', 'Inherited anaemias', 'Haemolysis', 'Bone marrow failure or cancer'],
+        takeaway: 'One person can have more than one contributor. Keep the differential open while you gather clues.'
       },
       {
-        id: 'indices', kind: 'Game 2 · FBC terms', title: 'Decode the blood count',
-        intro: 'A full blood count (FBC) contains several clues. Choose the best short description for each term.',
-        questions: [
-          { prompt: 'Haemoglobin (Hb)', options: ['Concentration of haemoglobin in blood', 'Number of platelets in blood', 'Average size of white cells'], answer: 0, feedback: 'Hb is a concentration, commonly reported in g/L. It is the key measurement used to identify anaemia.' },
-          { prompt: 'Mean cell volume (MCV)', options: ['Average volume of red cells', 'Total number of red cells', 'Amount of iron stored in the body'], answer: 0, feedback: 'MCV describes average red cell size: microcytic, normocytic or macrocytic patterns can guide the differential.' },
-          { prompt: 'Mean cell haemoglobin (MCH)', options: ['Average amount of haemoglobin in each red cell', 'Proportion of blood made up of red cells', 'Percentage of immature red cells'], answer: 0, feedback: 'MCH is the average haemoglobin content of an individual red cell.' },
-          { prompt: 'Haematocrit (Hct)', options: ['Proportion of blood volume occupied by red cells', 'Concentration of vitamin B12', 'Number of white cells'], answer: 0, feedback: 'Haematocrit is the fraction or proportion of blood volume occupied by red cells.' },
-          { prompt: 'Reticulocytes', options: ['Immature red cells recently released from the bone marrow', 'Iron stored in the liver', 'A type of platelet'], answer: 0, feedback: 'Reticulocytes help indicate marrow response. The absolute count is often more informative than the percentage alone.' },
-          { prompt: 'Ferritin', options: ['A marker of iron stores that can rise with inflammation', 'A measure of red cell size', 'A vitamin made by the bone marrow'], answer: 0, feedback: 'A low ferritin strongly supports iron deficiency. Because ferritin is an acute-phase protein, inflammation can make it appear normal or raised despite iron deficiency.' }
-        ]
+        id: 'match', type: 'match', kind: 'Game 2 · Drag to match · 5 minutes', title: 'Match the condition to its clue',
+        intro: 'Drag each blue card onto the best matching clue. If you are using a keyboard or screen reader, use the labelled selection list beside each clue instead.',
+        cards: [
+          { id: 'iron', label: 'Iron deficiency anaemia' },
+          { id: 'b12', label: 'Vitamin B12 deficiency anaemia' },
+          { id: 'aplastic', label: 'Aplastic anaemia' },
+          { id: 'haemolysis', label: 'Haemolytic anaemia' },
+          { id: 'inherited', label: 'Inherited anaemia, such as sickle cell disease or thalassaemia' }
+        ],
+        matches: [
+          { id: 'm1', prompt: 'A lack of iron, which is needed to make haemoglobin', answer: 'iron', feedback: 'Iron deficiency can follow blood loss, low intake or reduced absorption. Look for the cause as well as the deficiency.' },
+          { id: 'm2', prompt: 'A vitamin deficiency that can impair red-cell maturation; neurological features may occur', answer: 'b12', feedback: 'B12 deficiency often causes macrocytosis, but a normal MCV does not rule it out.' },
+          { id: 'm3', prompt: 'Failure of blood-cell production in the bone marrow; several cell lines may be affected', answer: 'aplastic', feedback: 'Aplastic anaemia is one cause of marrow failure and may produce pancytopenia.' },
+          { id: 'm4', prompt: 'Increased destruction of red cells', answer: 'haemolysis', feedback: 'Haemolysis increases red-cell turnover; jaundice or a raised reticulocyte response may provide clues.' },
+          { id: 'm5', prompt: 'An inherited change in haemoglobin structure or production', answer: 'inherited', feedback: 'Sickle cell disease and thalassaemia are examples; family history and appropriate testing help assess them.' }
+        ],
+        takeaway: 'These clues help organise a differential. In practice, history, examination and test results may point to more than one contributor.'
       },
       {
-        id: 'patterns', kind: 'Game 3 · Pattern detective', title: 'Predict the pattern',
-        intro: 'Use the overall pattern, not one result in isolation. Choose the best summary for each established pattern. Real results vary and should be interpreted with the clinical context and local reference ranges.',
-        questions: [
-          { prompt: 'Established iron-deficiency anaemia', options: [
-            'Hb low; MCV often low (but can be normal early); ferritin low; B12 not specifically reduced.',
-            'Hb low; MCV high; ferritin high; B12 always low.',
-            'Hb normal; MCV high; ferritin low; B12 high.'
-          ], answer: 0, feedback: 'Iron deficiency lowers ferritin and eventually often lowers MCV and MCH. A normal MCV does not exclude early iron deficiency.' },
-          { prompt: 'Vitamin B12 deficiency anaemia', options: [
-            'Hb low; MCV often high but may be normal; B12 low; ferritin may vary.',
-            'Hb low; MCV always low; ferritin always low; B12 normal.',
-            'Hb normal; MCV low; B12 high.'
-          ], answer: 0, feedback: 'B12 deficiency often causes macrocytosis, but normal MCV or absence of anaemia does not rule it out. Do not use “pernicious anaemia” as a synonym for every B12 deficiency: it is one possible autoimmune cause.' },
-          { prompt: 'Anaemia associated with chronic inflammation or chronic kidney disease', options: [
-            'Hb low; MCV often normal or mildly low; ferritin may be normal or raised in inflammation.',
-            'Hb low; MCV always high; ferritin always very low.',
-            'Hb normal; B12 always low; ferritin always low.'
-          ], answer: 0, feedback: 'Inflammation can restrict iron availability and raise ferritin. CKD can contribute through reduced erythropoietin and other mechanisms. Iron deficiency can coexist.' },
-          { prompt: 'A normal haemoglobin and normal MCV', options: [
-            'Makes anaemia less likely, but does not by itself exclude iron or B12 deficiency without anaemia.',
-            'Proves iron and B12 stores are normal.',
-            'Rules out every blood disorder.'
-          ], answer: 0, feedback: 'Anaemia is defined by haemoglobin, while iron or B12 deficiency may be present before anaemia develops. Interpret symptoms and risk factors.' }
-        ]
+        id: 'indices', type: 'crossword', kind: 'Game 3 · FBC word puzzle · 5 minutes', title: 'Crack the FBC abbreviations',
+        intro: 'Type the full term for each abbreviation. Spaces and common spelling variants are accepted.',
+        clues: [
+          { id: 'hb', direction: 'Across', clue: 'Hb', answer: ['haemoglobin', 'hemoglobin'] },
+          { id: 'mcv', direction: 'Across', clue: 'MCV', answer: ['mean cell volume', 'mean corpuscular volume'] },
+          { id: 'mch', direction: 'Across', clue: 'MCH', answer: ['mean cell haemoglobin', 'mean cell hemoglobin', 'mean corpuscular haemoglobin', 'mean corpuscular hemoglobin'] },
+          { id: 'plt', direction: 'Across', clue: 'Plts', answer: ['platelets', 'platelet count'] },
+          { id: 'rtc', direction: 'Down', clue: 'Rtc', answer: ['reticulocytes', 'reticulocyte count'] },
+          { id: 'hct', direction: 'Down', clue: 'Hct', answer: ['haematocrit', 'hematocrit'] },
+          { id: 'wcc', direction: 'Down', clue: 'WCC', answer: ['white cell count', 'white blood cell count'] },
+          { id: 'rcc', direction: 'Down', clue: 'RCC', answer: ['red cell count', 'red blood cell count'] }
+        ],
+        takeaway: 'FBC results are concentrations, counts or calculated indices. Each answers a different question about the blood.'
+      },
+      {
+        id: 'patterns', type: 'matrix', kind: 'Game 4 · Build the pattern · 6 minutes', title: 'Complete the pattern table',
+        intro: 'Select the usual direction for each result. This is a simplified teaching pattern: real results vary, and iron deficiency can coexist with chronic disease.',
+        columns: ['Hb', 'MCV', 'Hct', 'Ferritin', 'B12'],
+        rows: [
+          { id: 'none', label: 'No anaemia in this example', values: ['normal', 'normal', 'normal', 'normal', 'normal'], note: 'Normal haemoglobin does not prove iron or B12 stores are normal; deficiency can precede anaemia.' },
+          { id: 'ida', label: 'Established iron deficiency anaemia', values: ['low', 'low', 'low', 'low', 'normal'], note: 'MCV may still be normal early in iron deficiency. A low ferritin supports depleted iron stores.' },
+          { id: 'b12', label: 'Vitamin B12 deficiency anaemia', values: ['low', 'variable', 'low', 'variable', 'low'], note: 'MCV is often high but can be normal. Ferritin varies and does not diagnose B12 deficiency.' },
+          { id: 'acd', label: 'Anaemia of chronic inflammation or CKD', values: ['low', 'variable', 'low', 'variable', 'normal'], note: 'MCV may be normal or low. Ferritin may be normal or raised in inflammation; iron deficiency can coexist.' }
+        ],
+        takeaway: 'Use the pattern to guide your differential, then return to the person and the likely cause.'
       },
       {
         id: 'case1', kind: 'Case 1 · Fatigue and heavy periods', title: 'Clare, 35',
@@ -356,6 +388,98 @@
         : `<div class="feedback incorrect" role="status"><strong>Review the pattern</strong>${escapeHtml(q.feedback)}</div>`) : '';
       return `<fieldset class="question"><legend>${escapeHtml(q.prompt)}</legend><div class="options">${options}</div>${feedback}</fieldset>`;
     }
+    function answerNormalForm(value) {
+      return String(value || '').toLocaleLowerCase('en-GB').replace(/[^a-z]/g, '');
+    }
+    function accepted(value, answers) {
+      const normal = answerNormalForm(value);
+      return answers.some(answer => answerNormalForm(answer) === normal);
+    }
+    function renderFill(step) {
+      const checked = Boolean(state.checked[step.id]);
+      const lines = step.blanks.map(blank => {
+        const key = `${step.id}-${blank.id}`;
+        const value = state.entries[key] || '';
+        const correct = accepted(value, blank.answers);
+        const feedback = checked ? `<span class="matrix-cell-feedback ${correct ? 'lab-low' : 'lab-high'}">${correct ? `Correct. ${escapeHtml(blank.explanation)}` : `Review: ${escapeHtml(blank.answers[0])}.`}</span>` : '';
+        return `<p class="fill-sentence">${escapeHtml(blank.prompt.split('___')[0])}<label class="sr-only" for="${escapeHtml(key)}">Complete the statement</label><input class="blank-input" id="${escapeHtml(key)}" name="${escapeHtml(key)}" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(value)}" aria-describedby="${escapeHtml(key)}-feedback" ${checked ? 'disabled' : ''}>${escapeHtml(blank.prompt.split('___')[1] || '')}<span id="${escapeHtml(key)}-feedback">${feedback}</span></p>`;
+      }).join('');
+      const correctCount = step.blanks.filter(b => accepted(state.entries[`${step.id}-${b.id}`], b.answers)).length;
+      const summary = checked ? `<div class="callout ${correctCount === step.blanks.length ? 'success' : 'warning'}" role="status"><strong>${correctCount} of ${step.blanks.length} complete</strong><p>${escapeHtml(step.takeaway)}</p></div>` : '';
+      return `<div class="game-panel"><h3>Complete each statement</h3>${lines}${summary}</div>`;
+    }
+    function renderBrainstorm(step) {
+      const chips = state.ideas.map((idea, i) => `<li class="idea-chip">${escapeHtml(idea)} <button type="button" data-action="remove-idea" data-index="${i}" aria-label="Remove ${escapeHtml(idea)}">×</button></li>`).join('');
+      const ideas = step.modelIdeas.map(idea => `<li>${escapeHtml(idea)}</li>`).join('');
+      return `<div class="game-panel">
+        <p><strong>Take turns:</strong> add one idea at a time. These notes stay in this tab and disappear when it is closed or refreshed. Do not enter names or patient details.</p>
+        <form class="brainstorm-form" id="brainstormForm">
+          <label for="ideaInput">A cause or type of anaemia<input id="ideaInput" name="idea" type="text" maxlength="100" autocomplete="off" placeholder="For example, blood loss"></label>
+          <button class="primary" type="submit">Add idea</button>
+        </form>
+        <ul class="idea-board" aria-label="Your group’s brainstorm">${chips || '<li class="notice">Your ideas will appear here.</li>'}</ul>
+        <button type="button" class="secondary" data-action="model-ideas">${state.showModelIdeas ? 'Hide example categories' : 'Reveal example categories'}</button>
+        ${state.showModelIdeas ? `<div class="callout success"><strong>Compare with these broad categories</strong><ul>${ideas}</ul><p>${escapeHtml(step.takeaway)}</p></div>` : ''}
+      </div>`;
+    }
+    function renderMatch(step) {
+      const checked = Boolean(state.checked[step.id]);
+      const cards = step.cards.map(card => `<button type="button" class="drag-card" draggable="true" data-drag-card="${escapeHtml(card.id)}" aria-label="Draggable card: ${escapeHtml(card.label)}">${escapeHtml(card.label)}</button>`).join('');
+      const rows = step.matches.map(match => {
+        const chosen = state.matches[match.id] || '';
+        const correct = chosen === match.answer;
+        const feedback = checked ? `<div class="feedback ${correct ? 'correct' : 'incorrect'}" role="status"><strong>${correct ? 'Matched' : 'Best match'}</strong>${escapeHtml(step.cards.find(c => c.id === match.answer).label)}. ${escapeHtml(match.feedback)}</div>` : '';
+        const options = step.cards.map(card => `<option value="${escapeHtml(card.id)}" ${chosen === card.id ? 'selected' : ''}>${escapeHtml(card.label)}</option>`).join('');
+        return `<div class="match-row"><div class="match-prompt" id="${escapeHtml(match.id)}-prompt">${escapeHtml(match.prompt)}</div><div class="match-target" data-drop-target="${escapeHtml(match.id)}" aria-label="Drop a mechanism card here"><label class="sr-only" for="select-${escapeHtml(match.id)}">Choose a mechanism for: ${escapeHtml(match.prompt)}</label><select id="select-${escapeHtml(match.id)}" name="match-${escapeHtml(match.id)}" aria-labelledby="${escapeHtml(match.id)}-prompt" ${checked ? 'disabled' : ''}><option value="">Choose a mechanism</option>${options}</select>${feedback}</div></div>`;
+      }).join('');
+      const count = step.matches.filter(m => state.matches[m.id] === m.answer).length;
+      const summary = checked ? `<div class="callout ${count === step.matches.length ? 'success' : 'warning'}" role="status"><strong>${count} of ${step.matches.length} matches are correct</strong><p>${escapeHtml(step.takeaway)}</p></div>` : '';
+      return `<div class="game-panel"><h3>Mechanism cards</h3><p class="notice">Drag a card to a clue, or choose the same answer from its labelled list. Using the lists is equally valid and works on touchscreens and with assistive technology.</p><div class="card-bank" aria-label="Draggable mechanism cards">${cards}</div><div class="match-list">${rows}</div>${summary}</div>`;
+    }
+    function renderCrossword(step) {
+      const checked = Boolean(state.checked[step.id]);
+      const clues = step.clues.map(clue => {
+        const key = `${step.id}-${clue.id}`;
+        const value = state.entries[key] || '';
+        const correct = accepted(value, clue.answer);
+        const reveal = checked ? `<span class="matrix-cell-feedback ${correct ? 'lab-low' : 'lab-high'}">${correct ? 'Correct' : `Answer: ${escapeHtml(clue.answer[0])}`}</span>` : '';
+        return `<div class="clue-card"><div class="clue-heading"><span class="direction">${escapeHtml(clue.direction)}</span><strong>${escapeHtml(clue.clue)}</strong></div><label for="${escapeHtml(key)}">Full term</label><input id="${escapeHtml(key)}" name="${escapeHtml(key)}" type="text" autocomplete="off" spellcheck="false" value="${escapeHtml(value)}" aria-describedby="${escapeHtml(key)}-feedback" ${checked ? 'disabled' : ''}><span id="${escapeHtml(key)}-feedback">${reveal}</span></div>`;
+      }).join('');
+      const correctCount = step.clues.filter(clue => accepted(state.entries[`${step.id}-${clue.id}`], clue.answer)).length;
+      const summary = checked ? `<div class="callout ${correctCount === step.clues.length ? 'success' : 'warning'}" role="status"><strong>${correctCount} of ${step.clues.length} terms solved</strong><p>${escapeHtml(step.takeaway)}</p></div>` : '';
+      return `<div class="game-panel"><p>Use the Across and Down clues to expand each FBC abbreviation.</p><div class="crossword-grid">${clues}</div>${summary}</div>`;
+    }
+    function renderMatrix(step) {
+      const checked = Boolean(state.checked[step.id]);
+      const options = `<option value="">Choose</option><option value="low">↓ Low</option><option value="normal">↔ Usually in range</option><option value="high">↑ High</option><option value="variable">↕ Variable or context dependent</option>`;
+      const rows = step.rows.map(row => {
+        const cells = row.values.map((answer, ci) => {
+          const key = `${row.id}-${ci}`;
+          const value = state.matrix[key] || '';
+          const correct = answer === value;
+          const label = `${row.label}, ${step.columns[ci]}`;
+          return `<td><label class="sr-only" for="matrix-${escapeHtml(key)}">${escapeHtml(label)}</label><select class="matrix-select" id="matrix-${escapeHtml(key)}" name="matrix-${escapeHtml(key)}" ${checked ? 'disabled' : ''}>${options.replace(`value="${value}"`, `value="${value}" selected`)}</select>${checked ? `<span class="matrix-cell-feedback ${correct ? 'lab-low' : 'lab-high'}">${correct ? 'Correct' : `Expected: ${answer === 'low' ? 'low' : answer === 'normal' ? 'usually in range' : answer === 'high' ? 'high' : 'variable or context dependent'}`}</span>` : ''}</td>`;
+        }).join('');
+        const rowCorrect = row.values.every((answer, ci) => state.matrix[`${row.id}-${ci}`] === answer);
+        return `<tr><th scope="row">${escapeHtml(row.label)}</th>${cells}</tr>${checked ? `<tr><td colspan="6"><div class="matrix-row-note"><strong>${rowCorrect ? 'Pattern complete' : 'Review this pattern'}</strong>${escapeHtml(row.note)}</div></td></tr>` : ''}`;
+      }).join('');
+      const allCells = step.rows.length * step.columns.length;
+      const correctCount = step.rows.reduce((total, row) => total + row.values.filter((answer, ci) => state.matrix[`${row.id}-${ci}`] === answer).length, 0);
+      const summary = checked ? `<div class="callout ${correctCount === allCells ? 'success' : 'warning'}" role="status"><strong>${correctCount} of ${allCells} cells correct</strong><p>${escapeHtml(step.takeaway)}</p></div>` : '';
+      return `<div class="game-panel"><div class="table-wrap"><table><caption>Use the arrows and words together: the symbol is not the only cue.</caption><thead><tr><th scope="col">Anaemia pattern</th>${step.columns.map(c => `<th scope="col">${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="notice">On a small screen, scroll the table horizontally to see all columns.</p>${summary}</div>`;
+    }
+    function renderExercise(step) {
+      if (step.type === 'fill') return renderFill(step);
+      if (step.type === 'brainstorm') return renderBrainstorm(step);
+      if (step.type === 'match') return renderMatch(step);
+      if (step.type === 'crossword') return renderCrossword(step);
+      if (step.type === 'matrix') return renderMatrix(step);
+      return '';
+    }
+    function exerciseComplete(step) {
+      if (!step.type || step.type === 'brainstorm') return true;
+      return Boolean(state.checked[step.id]);
+    }
     function renderCase(caseData) {
       const tags = caseData.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
       const rows = caseData.labs.map(([name, result, range, unit, status]) => {
@@ -372,6 +496,13 @@
       const allChecked = !step.questions || step.questions.every((_, qi) => state.checked[`${step.id}-${qi}`]);
       const questions = (step.questions || []).map((q, qi) => renderQuestion(q, qi, step)).join('');
       const caseBlock = step.case ? renderCase(step.case) : '';
+      const exercise = step.type ? renderExercise(step) : '';
+      const checkButton = step.questions && !allChecked
+        ? '<button class="primary" data-action="check">Check answers</button>'
+        : step.type && step.type !== 'brainstorm' && !state.checked[step.id]
+          ? '<button class="primary" data-action="check">Check answers</button>' : '';
+      const editButton = step.type && step.type !== 'brainstorm' && state.checked[step.id]
+        ? '<button class="secondary" data-action="edit">Edit answers</button>' : '';
       const reflection = step.reflect ? `
         <div class="reasoning-prompt"><h3>Discuss together</h3><ol>${step.prompts.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol></div>
         <h3>Sources and further reading</h3><ol class="reference-list">${step.references.map(([title, url, note]) => `<li>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>` : `<strong>${escapeHtml(title)}</strong>`}<small>${escapeHtml(note)}</small></li>`).join('')}</ol>
@@ -381,16 +512,18 @@
           <div class="step-title"><div><p class="eyebrow">${escapeHtml(step.kind)}</p><h2 tabindex="-1">${escapeHtml(step.title)}</h2></div><span class="kind">${state.mode === 'group' ? 'Discuss as a group' : 'Think, then compare'}</span></div>
           <p class="lead">${escapeHtml(step.intro)}</p>
           ${caseBlock}
+          ${exercise}
           ${questions}
           ${reflection}
           <div class="button-row">
             <button class="secondary" data-action="back" ${backDisabled ? 'disabled' : ''}>Previous</button>
             <div class="right">
-              ${step.questions && !allChecked ? `<button class="primary" data-action="check">Check answers</button>` : ''}
+              ${editButton}
+              ${checkButton}
               <button class="primary" data-action="next">${state.step === steps.length - 1 ? 'Finish' : 'Continue'}</button>
             </div>
           </div>
-          <p class="notice">${state.mode === 'group' ? 'Choose one response after everyone has had a chance to contribute.' : 'Commit to an answer before you compare your reasoning with others.'}</p>
+          <p class="notice">${state.mode === 'group' ? 'Discuss your reasoning before entering a group response.' : 'Think it through first, then compare your reasoning with others.'}</p>
         </article>`;
     }
     function renderFinished() {
@@ -420,6 +553,40 @@
     screen.addEventListener('change', event => {
       const el = event.target;
       if (el.matches('input[type="radio"][name]')) state.selections[el.name] = Number(el.value);
+      if (el.matches('select[name^="match-"]')) state.matches[el.name.slice(6)] = el.value;
+      if (el.matches('select[name^="matrix-"]')) state.matrix[el.name.slice(7)] = el.value;
+    });
+    screen.addEventListener('input', event => {
+      const el = event.target;
+      if (el.matches('input[type="text"][name]') && !el.name.startsWith('idea')) state.entries[el.name] = el.value;
+    });
+    screen.addEventListener('submit', event => {
+      if (event.target.id !== 'brainstormForm') return;
+      event.preventDefault();
+      const field = screen.querySelector('#ideaInput');
+      const idea = field?.value.trim();
+      if (!idea) { field?.focus(); return; }
+      state.ideas.push(idea);
+      render();
+      screen.querySelector('#ideaInput')?.focus();
+    });
+    screen.addEventListener('dragstart', event => {
+      const card = event.target.closest('[data-drag-card]');
+      if (!card || !event.dataTransfer) return;
+      event.dataTransfer.setData('text/plain', card.dataset.dragCard);
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    screen.addEventListener('dragover', event => {
+      if (event.target.closest('[data-drop-target]')) event.preventDefault();
+    });
+    screen.addEventListener('drop', event => {
+      const target = event.target.closest('[data-drop-target]');
+      const cardId = event.dataTransfer?.getData('text/plain');
+      if (!target || !cardId) return;
+      event.preventDefault();
+      state.matches[target.dataset.dropTarget] = cardId;
+      render();
+      screen.querySelector(`#select-${target.dataset.dropTarget}`)?.focus();
     });
     screen.addEventListener('click', event => {
       const button = event.target.closest('button[data-action]');
@@ -429,26 +596,67 @@
       if (action === 'start') {
         state.mode = document.querySelector('input[name="mode"]:checked')?.value || 'group';
         state.started = true; state.step = 0; render();
+        screen.querySelector('h1, h2')?.focus();
+      } else if (action === 'model-ideas') {
+        state.showModelIdeas = !state.showModelIdeas;
+        render(); screen.querySelector('[data-action="model-ideas"]')?.focus();
+      } else if (action === 'remove-idea') {
+        state.ideas.splice(Number(button.dataset.index), 1);
+        render(); screen.querySelector('#ideaInput')?.focus();
+      } else if (action === 'edit') {
+        state.checked[step.id] = false;
+        render(); screen.querySelector('input[type="text"], select')?.focus();
       } else if (action === 'check') {
-        const missing = [];
-        step.questions.forEach((_, qi) => {
-          const key = `${step.id}-${qi}`;
-          if (typeof state.selections[key] !== 'number') missing.push(qi + 1);
-        });
-        if (missing.length) {
-          const first = screen.querySelector(`input[name="${step.id}-${missing[0] - 1}"]`);
-          const fieldset = first?.closest('fieldset');
-          if (fieldset) {
-            fieldset.insertAdjacentHTML('afterbegin', '<p class="feedback incorrect" role="alert"><strong>Choose an answer first</strong>Select one response for each question, then check again.</p>');
-            first.focus();
+        if (step.questions) {
+          const missing = [];
+          step.questions.forEach((_, qi) => {
+            const key = `${step.id}-${qi}`;
+            if (typeof state.selections[key] !== 'number') missing.push(qi + 1);
+          });
+          if (missing.length) {
+            const first = screen.querySelector(`input[name="${step.id}-${missing[0] - 1}"]`);
+            const fieldset = first?.closest('fieldset');
+            if (fieldset) {
+              fieldset.insertAdjacentHTML('afterbegin', '<p class="feedback incorrect" role="alert"><strong>Choose an answer first</strong>Select one response for each question, then check again.</p>');
+              first.focus();
+            }
+            return;
           }
-          return;
+          step.questions.forEach((_, qi) => { state.checked[`${step.id}-${qi}`] = true; });
+        } else {
+          let missingSelector = '';
+          if (step.type === 'fill') {
+            const blank = step.blanks.find(b => !String(state.entries[`${step.id}-${b.id}`] || '').trim());
+            if (blank) missingSelector = `#${step.id}-${blank.id}`;
+          } else if (step.type === 'match') {
+            const match = step.matches.find(m => !state.matches[m.id]);
+            if (match) missingSelector = `#select-${match.id}`;
+          } else if (step.type === 'crossword') {
+            const clue = step.clues.find(c => !String(state.entries[`${step.id}-${c.id}`] || '').trim());
+            if (clue) missingSelector = `#${step.id}-${clue.id}`;
+          } else if (step.type === 'matrix') {
+            const row = step.rows.find(r => r.values.some((_, ci) => !state.matrix[`${r.id}-${ci}`]));
+            if (row) {
+              const ci = row.values.findIndex((_, i) => !state.matrix[`${row.id}-${i}`]);
+              missingSelector = `#matrix-${row.id}-${ci}`;
+            }
+          }
+          if (missingSelector) {
+            const field = screen.querySelector(missingSelector);
+            const message = document.createElement('p');
+            message.className = 'feedback incorrect'; message.setAttribute('role', 'alert');
+            message.innerHTML = '<strong>Complete every item first</strong>Enter an answer in each field, then check again.';
+            screen.querySelector('.game-panel')?.prepend(message);
+            field?.focus();
+            return;
+          }
+          state.checked[step.id] = true;
         }
-        step.questions.forEach((_, qi) => { state.checked[`${step.id}-${qi}`] = true; });
         render();
         screen.querySelector('[data-action="next"]')?.focus();
       } else if (action === 'next') {
-        if (step.questions && !step.questions.every((_, qi) => state.checked[`${step.id}-${qi}`])) {
+        const questionsDone = !step.questions || step.questions.every((_, qi) => state.checked[`${step.id}-${qi}`]);
+        if (!questionsDone || !exerciseComplete(step)) {
           screen.querySelector('[data-action="check"]')?.focus();
           return;
         }
@@ -458,8 +666,11 @@
         state.step = Math.max(0, state.step - 1); render();
         screen.querySelector('h1, h2')?.focus();
       } else if (action === 'restart') {
-        state.started = false; state.step = 0; state.checked = Object.create(null); state.selections = Object.create(null); render();
-        document.querySelector('h1')?.focus?.();
+        state.started = false; state.step = 0;
+        state.checked = Object.create(null); state.selections = Object.create(null);
+        state.entries = Object.create(null); state.matches = Object.create(null); state.matrix = Object.create(null);
+        state.ideas = []; state.showModelIdeas = false;
+        render(); document.querySelector('h1')?.focus?.();
       }
     });
     render();

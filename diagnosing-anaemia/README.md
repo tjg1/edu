@@ -4,14 +4,15 @@ Single page, buildless activity for the A100 Year 1, 60 minute seminar. The acti
 
 ## Flow
 
-1. Anaemia and first clinical reasoning choices
-2. Match patterns to broad mechanisms
-3. Interpret key FBC terms
-4. Predict common laboratory patterns
-5. Four progressive clinical cases
-6. Group reflection and references
+1. Fill in the missing clinical terms
+2. Brainstorm causes and types of anaemia on a local activity board
+3. Drag and drop condition cards to descriptions, with labelled selects as an accessible alternative
+4. Solve a short FBC abbreviation word puzzle
+5. Build the expected patterns in an interactive table
+6. Work through four progressive clinical cases
+7. Group reflection and references
 
-The original H5P activities use a fill in the blank, word brainstorm, drag and drop matching task, FBC acronym crossword and a table of expected laboratory patterns. This version combines their main learning moves into one continuous, keyboard accessible flow. Cases add stepwise reasoning, explanation and safety netting.
+The original H5P activities use a fill in the blank, word brainstorm, drag and drop matching task, FBC acronym crossword and a table of expected laboratory patterns. This version gives those activities different interaction styles in one continuous flow. Dragging is optional: the matching game can be completed entirely with labelled selects, and the other activities use standard text inputs and selects.
 
 ## Device modes and privacy
 
