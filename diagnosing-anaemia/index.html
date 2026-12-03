@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f6fb">
+  <meta name="description" content="A guided, interactive Year 1 seminar on clinical reasoning about possible anaemia.">
+  <title>Diagnosing anaemia | Year 1 clinical reasoning</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+      color: #1d3045;
+      background: #f2f6fb;
+      --ink: #1d3045;
+      --muted: #4d6177;
+      --blue: #244f8b;
+      --blue-dark: #173b6d;
+      --pale-blue: #e8f0fa;
+      --line: #c8d5e4;
+      --white: #fff;
+      --green: #206a53;
+      --pale-green: #e9f5ef;
+      --red: #8d2631;
+      --pale-red: #fff0f0;
+      --gold: #765000;
+      --pale-gold: #fff5dc;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: #f2f6fb; color: var(--ink); }
+    a { color: #174d8b; text-decoration-thickness: .08em; text-underline-offset: .16em; }
+    a:hover { color: #102f58; }
+    button, input, select { font: inherit; }
+    button, input[type="radio"], select { accent-color: var(--blue); }
+    button { min-height: 46px; padding: .65rem 1rem; color: var(--blue-dark); border: 2px solid #9fb4cd; border-radius: 9px; background: var(--white); font-weight: 700; cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--blue); background: #edf3fa; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #8b4d00; outline-offset: 3px; }
+    .skip { position: absolute; z-index: 5; top: -5rem; left: 1rem; padding: .8rem; background: white; color: var(--ink); }
+    .skip:focus { top: .5rem; }
+    .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+    .header-inner { width: min(1160px, calc(100% - 2rem)); margin: auto; min-height: 76px; display: flex; align-items: center; gap: 1.1rem; }
+    .brand { color: var(--ink); text-decoration: none; font-size: 1.12rem; font-weight: 800; letter-spacing: -.02em; }
+    .brand-mark { display: inline-grid; width: 2rem; height: 2rem; margin-right: .4rem; place-items: center; border-radius: 9px; color: #fff; background: var(--blue); font-size: 1.1rem; vertical-align: -.25rem; }
+    .programme { margin-left: auto; color: var(--muted); font-size: .88rem; }
+    .progress-wrap { width: min(1160px, calc(100% - 2rem)); margin: auto; padding: 0 0 .8rem; }
+    .progress-copy { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .88rem; }
+    progress { display: block; width: 100%; height: .62rem; border: 0; border-radius: 99px; overflow: hidden; background: #dce5f0; }
+    progress::-webkit-progress-bar { background: #dce5f0; border-radius: 99px; }
+    progress::-webkit-progress-value { background: var(--blue); border-radius: 99px; }
+    progress::-moz-progress-bar { background: var(--blue); border-radius: 99px; }
+    main { width: min(980px, calc(100% - 2rem)); margin: 2rem auto 3rem; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(1.25rem, 4vw, 2.3rem); box-shadow: 0 5px 18px #1d30450c; }
+    .eyebrow { margin: 0; color: #365a82; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, h3 { line-height: 1.2; letter-spacing: -.02em; }
+    h1 { margin: .4rem 0 1rem; font-size: clamp(2rem, 5vw, 3.3rem); }
+    h2 { margin: .35rem 0 1rem; font-size: clamp(1.5rem, 3vw, 2.15rem); }
+    h3 { margin: 1.3rem 0 .55rem; font-size: 1.2rem; }
+    p { margin: .75rem 0; }
+    .lead { max-width: 66ch; color: #314b67; font-size: 1.16rem; }
+    .intro-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; margin-top: 1.4rem; }
+    .info-box { padding: 1.1rem 1.2rem; border-radius: 12px; background: var(--pale-blue); }
+    .info-box p:first-child { margin-top: 0; }
+    .info-box p:last-child { margin-bottom: 0; }
+    .callout { margin: 1.2rem 0; padding: 1rem 1.15rem; border-left: 5px solid #4e75a1; border-radius: 8px; background: #f2f6fb; }
+    .callout.warning { border-left-color: #a27113; background: var(--pale-gold); }
+    .callout.success { border-left-color: var(--green); background: var(--pale-green); }
+    .callout p:first-child { margin-top: 0; }
+    .callout p:last-child { margin-bottom: 0; }
+    .outcomes { padding-left: 1.3rem; }
+    .outcomes li { margin: .35rem 0; }
+    fieldset { min-width: 0; margin: 1.2rem 0; padding: 1rem; border: 1px solid var(--line); border-radius: 11px; }
+    legend { padding: 0 .4rem; font-weight: 800; }
+    .mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .mode-option { display: flex; align-items: flex-start; gap: .65rem; min-height: 72px; padding: .85rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+    .mode-option input { flex: 0 0 auto; width: 1.25rem; height: 1.25rem; margin: .12rem 0 0; }
+    .mode-option strong { display: block; }
+    .mode-option span { display: block; color: var(--muted); font-size: .9rem; }
+    .button-row { display: flex; justify-content: space-between; align-items: center; gap: .8rem; margin-top: 1.6rem; }
+    .button-row .right { display: flex; gap: .65rem; margin-left: auto; }
+    .primary { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .primary:hover:not(:disabled) { color: #fff; border-color: var(--blue-dark); background: var(--blue-dark); }
+    .secondary { background: #fff; }
+    .step-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .kind { flex: 0 0 auto; padding: .35rem .65rem; border: 1px solid #a9bfd8; border-radius: 99px; color: #264a73; background: var(--pale-blue); font-size: .83rem; font-weight: 700; }
+    .question { margin: 1.3rem 0; padding: 1.05rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; }
+    .question legend { font-size: 1.05rem; }
+    .options { display: grid; gap: .6rem; margin-top: .65rem; }
+    .answer-option { display: flex; align-items: flex-start; gap: .65rem; padding: .7rem .8rem; border: 1px solid #c7d2df; border-radius: 9px; background: #fff; cursor: pointer; }
+    .answer-option:hover { border-color: #6c8caf; background: #f5f8fc; }
+    .answer-option input { width: 1.15rem; height: 1.15rem; margin: .18rem 0 0; flex: 0 0 auto; }
+    .answer-option span { line-height: 1.45; }
+    .feedback { margin: .8rem 0 0; padding: .8rem .9rem; border-radius: 9px; }
+    .feedback.correct { color: #124b39; background: var(--pale-green); border: 1px solid #9bcbb7; }
+    .feedback.incorrect { color: #69252b; background: var(--pale-red); border: 1px solid #e3afb3; }
+    .feedback strong { display: block; }
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td { padding: .65rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #173b6d; background: #e8f0fa; }
+    caption { padding: .6rem; text-align: left; color: var(--muted); font-size: .9rem; }
+    .lab-table { min-width: 520px; }
+    .lab-table td:nth-child(2) { font-weight: 800; }
+    .lab-low { color: #822330; }
+    .lab-high { color: #7a4a00; }
+    .case-banner { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1.2rem; }
+    .tag { padding: .25rem .58rem; border: 1px solid #bfd0e3; border-radius: 6px; background: #f4f7fb; color: #344e6b; font-size: .88rem; }
+    .reasoning-prompt { margin: .9rem 0; padding: .95rem 1rem; border-radius: 10px; background: #f1f6fb; }
+    .result-list { padding-left: 1.3rem; }
+    .result-list li { margin: .4rem 0; }
+    .reference-list { padding-left: 1.4rem; }
+    .reference-list li { margin: .85rem 0; overflow-wrap: anywhere; }
+    .reference-list small { display: block; color: var(--muted); }
+    .notice { color: var(--muted); font-size: .9rem; }
+    footer { padding: 1.4rem 1rem 2rem; color: var(--muted); text-align: center; font-size: .86rem; }
+    .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
+    @media (max-width: 680px) {
+      :root { font-size: 16px; }
+      .header-inner { min-height: 64px; }
+      .programme { font-size: .78rem; text-align: right; }
+      main { margin-top: 1rem; }
+      .intro-grid, .mode-options { grid-template-columns: 1fr; }
+      .step-title { display: block; }
+      .kind { display: inline-block; margin-bottom: .45rem; }
+      .button-row { align-items: stretch; }
+      .button-row .right { flex-wrap: wrap; }
+      .button-row button { flex: 1; }
+      .button-row > button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to activity</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Diagnosing anaemia home"><span class="brand-mark" aria-hidden="true">+</span>Diagnosing anaemia</a>
+      <span class="programme">A100 · Year 1 clinical reasoning</span>
+    </div>
+    <div class="progress-wrap" id="progressWrap" hidden>
+      <div class="progress-copy"><span id="progressText">Getting started</span><span id="modeText"></span></div>
+      <progress id="progress" max="100" value="0" aria-label="Seminar activity progress"></progress>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="screen" aria-live="polite" aria-atomic="true"></section>
+  </main>
+  <footer>
+    <p>Learning resource for undergraduate teaching. It does not replace clinical assessment or local guidance.</p>
+    <p>No account is needed. Responses stay in this browser tab and are cleared when the page is closed or refreshed.</p>
+  </footer>
+  <script>
+    'use strict';
+    const screen = document.getElementById('screen');
+    const progressWrap = document.getElementById('progressWrap');
+    const progress = document.getElementById('progress');
+    const progressText = document.getElementById('progressText');
+    const modeText = document.getElementById('modeText');
+    const state = { started: false, mode: 'group', step: 0, checked: Object.create(null), selections: Object.create(null) };
+
+    const steps = [
+      {
+        id: 'warmup', kind: 'Warm-up · 4 minutes', title: 'What do we mean by anaemia?',
+        intro: 'Start with the person and the pattern. Anaemia is a finding that needs an explanation, not a diagnosis in itself.',
+        questions: [
+          { prompt: 'Which statement best describes anaemia?', options: [
+            'A low haemoglobin concentration for the relevant reference range, which may reduce the blood’s oxygen-carrying capacity.',
+            'A low red cell count in every person, regardless of haemoglobin or context.',
+            'A disease caused only by iron deficiency.'
+          ], answer: 0, feedback: 'Anaemia is defined by a haemoglobin concentration below the appropriate reference range. The cause still needs to be considered; iron deficiency is only one possibility.' },
+          { prompt: 'Which is the most useful first response to a person reporting fatigue and dizziness?', options: [
+            'Assume they have anaemia and start iron.',
+            'Clarify the symptoms, look for relevant history and examination findings, and consider a full blood count in context.',
+            'Use pallor alone to decide whether anaemia is present.'
+          ], answer: 1, feedback: 'Symptoms such as fatigue and dizziness are common and non-specific. Build a clinical picture, check for urgent features and use tests to support, not replace, reasoning.' }
+        ]
+      },
+      {
+        id: 'match', kind: 'Game 1 · Match the mechanism', title: 'What might cause anaemia?',
+        intro: 'Match each clinical pattern to the most fitting broad mechanism. More than one cause may be possible in a real person.',
+        questions: [
+          { prompt: 'Heavy menstrual bleeding with a low ferritin', options: ['Reduced red cell production from iron deficiency', 'Increased red cell destruction', 'Bone marrow failure'], answer: 0, feedback: 'Ongoing blood loss can deplete iron stores and reduce haemoglobin production.' },
+          { prompt: 'Chronic kidney disease with reduced erythropoietin production', options: ['Reduced red cell production', 'Increased red cell destruction', 'Inherited abnormal haemoglobin'], answer: 0, feedback: 'Chronic kidney disease can contribute to anaemia through reduced erythropoietin and other mechanisms.' },
+          { prompt: 'Raised reticulocytes with jaundice and a history of episodic crises', options: ['Increased red cell destruction', 'Iron deficiency', 'Vitamin B12 deficiency'], answer: 0, feedback: 'Haemolysis increases red cell turnover. Reticulocytes may rise if the marrow can respond; jaundice can reflect increased bilirubin.' },
+          { prompt: 'Anaemia with low white cells and low platelets', options: ['Possible bone marrow failure or infiltration', 'Isolated iron deficiency as the only possibility', 'A normal FBC pattern'], answer: 0, feedback: 'More than one blood cell line affected raises concern for a marrow process, among other possibilities, and needs clinical assessment.' },
+          { prompt: 'Long-standing microcytosis with a family history and relatively preserved red cell count', options: ['An inherited haemoglobin disorder may be considered', 'Acute blood loss is certain', 'Pernicious anaemia is confirmed'], answer: 0, feedback: 'Thalassaemia trait and other inherited disorders can cause microcytosis. History and appropriate testing help distinguish them from iron deficiency.' }
+        ]
+      },
+      {
+        id: 'indices', kind: 'Game 2 · FBC terms', title: 'Decode the blood count',
+        intro: 'A full blood count (FBC) contains several clues. Choose the best short description for each term.',
+        questions: [
+          { prompt: 'Haemoglobin (Hb)', options: ['Concentration of haemoglobin in blood', 'Number of platelets in blood', 'Average size of white cells'], answer: 0, feedback: 'Hb is a concentration, commonly reported in g/L. It is the key measurement used to identify anaemia.' },
+          { prompt: 'Mean cell volume (MCV)', options: ['Average volume of red cells', 'Total number of red cells', 'Amount of iron stored in the body'], answer: 0, feedback: 'MCV describes average red cell size: microcytic, normocytic or macrocytic patterns can guide the differential.' },
+          { prompt: 'Mean cell haemoglobin (MCH)', options: ['Average amount of haemoglobin in each red cell', 'Proportion of blood made up of red cells', 'Percentage of immature red cells'], answer: 0, feedback: 'MCH is the average haemoglobin content of an individual red cell.' },
+          { prompt: 'Haematocrit (Hct)', options: ['Proportion of blood volume occupied by red cells', 'Concentration of vitamin B12', 'Number of white cells'], answer: 0, feedback: 'Haematocrit is the fraction or proportion of blood volume occupied by red cells.' },
+          { prompt: 'Reticulocytes', options: ['Immature red cells recently released from the bone marrow', 'Iron stored in the liver', 'A type of platelet'], answer: 0, feedback: 'Reticulocytes help indicate marrow response. The absolute count is often more informative than the percentage alone.' },
+          { prompt: 'Ferritin', options: ['A marker of iron stores that can rise with inflammation', 'A measure of red cell size', 'A vitamin made by the bone marrow'], answer: 0, feedback: 'A low ferritin strongly supports iron deficiency. Because ferritin is an acute-phase protein, inflammation can make it appear normal or raised despite iron deficiency.' }
+        ]
+      },
+      {
+        id: 'patterns', kind: 'Game 3 · Pattern detective', title: 'Predict the pattern',
+        intro: 'Use the overall pattern, not one result in isolation. Choose the best summary for each established pattern. Real results vary and should be interpreted with the clinical context and local reference ranges.',
+        questions: [
+          { prompt: 'Established iron-deficiency anaemia', options: [
+            'Hb low; MCV often low (but can be normal early); ferritin low; B12 not specifically reduced.',
+            'Hb low; MCV high; ferritin high; B12 always low.',
+            'Hb normal; MCV high; ferritin low; B12 high.'
+          ], answer: 0, feedback: 'Iron deficiency lowers ferritin and eventually often lowers MCV and MCH. A normal MCV does not exclude early iron deficiency.' },
+          { prompt: 'Vitamin B12 deficiency anaemia', options: [
+            'Hb low; MCV often high but may be normal; B12 low; ferritin may vary.',
+            'Hb low; MCV always low; ferritin always low; B12 normal.',
+            'Hb normal; MCV low; B12 high.'
+          ], answer: 0, feedback: 'B12 deficiency often causes macrocytosis, but normal MCV or absence of anaemia does not rule it out. Do not use “pernicious anaemia” as a synonym for every B12 deficiency: it is one possible autoimmune cause.' },
+          { prompt: 'Anaemia associated with chronic inflammation or chronic kidney disease', options: [
+            'Hb low; MCV often normal or mildly low; ferritin may be normal or raised in inflammation.',
+            'Hb low; MCV always high; ferritin always very low.',
+            'Hb normal; B12 always low; ferritin always low.'
+          ], answer: 0, feedback: 'Inflammation can restrict iron availability and raise ferritin. CKD can contribute through reduced erythropoietin and other mechanisms. Iron deficiency can coexist.' },
+          { prompt: 'A normal haemoglobin and normal MCV', options: [
+            'Makes anaemia less likely, but does not by itself exclude iron or B12 deficiency without anaemia.',
+            'Proves iron and B12 stores are normal.',
+            'Rules out every blood disorder.'
+          ], answer: 0, feedback: 'Anaemia is defined by haemoglobin, while iron or B12 deficiency may be present before anaemia develops. Interpret symptoms and risk factors.' }
+        ]
+      },
+      {
+        id: 'case1', kind: 'Case 1 · Fatigue and heavy periods', title: 'Clare, 35',
+        intro: 'Clare describes several months of tiredness and light-headedness. Her periods have become heavier over the past year. She has no chest pain, breathlessness at rest or visible bleeding from the bowel.',
+        case: { tags: ['Fatigue', 'Dizziness', 'Pallor'], labs: [
+          ['Hb', '95', '115–165', 'g/L', 'low'], ['Red cell count', '3.9', '3.5–5.0', '×10¹²/L', 'normal'], ['Haematocrit', '0.30', '0.36–0.47', 'L/L', 'low'], ['MCV', '77', '80–96', 'fL', 'low'], ['MCH', '24', '28–32', 'pg', 'low'], ['Ferritin', '7', '15–300', 'µg/L', 'low'], ['WCC', '7.0', '4–11', '×10⁹/L', 'normal'], ['Platelets', '400', '150–400', '×10⁹/L', 'normal']
+        ]},
+        questions: [
+          { prompt: 'Which part of the history is most useful to explore next?', options: ['The pattern and impact of menstrual bleeding, pregnancy possibility, diet, medicines and any other blood loss', 'Only her family history of anaemia', 'Whether she has ever had jaundice'], answer: 0, feedback: 'Look for source of blood loss and factors affecting iron intake or absorption. Ask sensitively and without assuming the cause.' },
+          { prompt: 'What does this FBC and ferritin pattern suggest?', options: ['Iron-deficiency anaemia is likely: low Hb, microcytosis and low ferritin', 'Vitamin B12 deficiency is confirmed', 'The normal WCC excludes all important causes'], answer: 0, feedback: 'The low ferritin supports depleted iron stores, and the low MCV/MCH fit established iron deficiency. It is still important to identify why iron is low.' },
+          { prompt: 'Which is the best clinical reasoning summary?', options: ['Iron deficiency is likely; heavy periods may contribute, but assess for other causes and relevant red flags', 'Heavy periods prove there is no other possible cause', 'The MCV alone identifies the source of blood loss'], answer: 0, feedback: 'A plausible explanation is not the same as a proven cause. Use the whole history, examination and context to decide what else needs consideration.' }
+        ]
+      },
+      {
+        id: 'case2', kind: 'Case 2 · Fatigue and altered sensation', title: 'Beverly, 64',
+        intro: 'Beverly reports fatigue and a new tingling sensation in both feet. She has also noticed a sore tongue. Ask about diet, medicines, gastrointestinal history and neurological symptoms.',
+        case: { tags: ['Fatigue', 'Pallor', 'Pins and needles'], labs: [
+          ['Hb', '109', '115–165', 'g/L', 'low'], ['Red cell count', '3.8', '3.5–5.0', '×10¹²/L', 'normal'], ['Haematocrit', '0.39', '0.36–0.47', 'L/L', 'normal'], ['MCV', '103', '80–96', 'fL', 'high'], ['MCH', '29', '28–32', 'pg', 'normal'], ['Ferritin', '240', '15–300', 'µg/L', 'normal'], ['Vitamin B12', '46', '160–760', 'ng/L', 'low'], ['Folate', '2.0', '2–11', 'µg/L', 'at lower limit']
+        ]},
+        questions: [
+          { prompt: 'Which result pattern best fits the presentation?', options: ['Macrocytic anaemia with a low B12; B12 deficiency is likely', 'Microcytic anaemia with depleted iron stores', 'A normal FBC that rules out B12 deficiency'], answer: 0, feedback: 'Macrocytosis and a low B12 support deficiency, but do not wait for macrocytosis to consider B12 deficiency when symptoms or risk factors are present.' },
+          { prompt: 'Which statement about the possible cause is most accurate?', options: ['Autoimmune gastritis can cause B12 deficiency, but the cause needs assessment; “pernicious anaemia” is not established by the B12 result alone', 'Every B12 deficiency is pernicious anaemia', 'A normal folate result proves the cause is dietary'], answer: 0, feedback: 'B12 deficiency has several possible causes. NICE uses autoimmune gastritis terminology and recommends further assessment when appropriate; the label pernicious anaemia should not be assumed from B12 alone.' },
+          { prompt: 'What should make you particularly attentive in the history and examination?', options: ['Neurological symptoms and their progression, as B12 deficiency can affect the nervous system', 'Whether the person has a family history of thalassaemia only', 'Whether the platelet count is exactly at the midpoint of the range'], answer: 0, feedback: 'Neurological features matter even if anaemia or macrocytosis is absent. This is a prompt for timely clinical assessment, not a reason to delay care.' }
+        ]
+      },
+      {
+        id: 'case3', kind: 'Case 3 · Breathlessness and chest discomfort', title: 'Gary, 56',
+        intro: 'Gary has exertional breathlessness and chest discomfort when walking uphill. He drinks alcohol regularly. There is no reported visible bleeding. His pulse is raised and his blood pressure is stable.',
+        case: { tags: ['Breathlessness', 'Palpitations', 'Chest discomfort'], labs: [
+          ['Hb', '110', '130–170', 'g/L', 'low'], ['Red cell count', '3.8', '4.5–6.5', '×10¹²/L', 'low'], ['Haematocrit', '0.39', '0.40–0.52', 'L/L', 'low'], ['MCV', '103', '80–96', 'fL', 'high'], ['MCH', '29', '27–33', 'pg', 'normal'], ['Platelets', '110', '150–400', '×10⁹/L', 'low'], ['Ferritin', '112', '15–300', 'µg/L', 'within range']
+        ]},
+        questions: [
+          { prompt: 'What does the blood count pattern tell you?', options: ['Macrocytic anaemia with thrombocytopenia; consider alcohol and liver disease, B12/folate deficiency, medicines and marrow causes', 'Iron-deficiency anaemia is proven by the MCV', 'A single normal-range ferritin rules out all nutritional deficiency'], answer: 0, feedback: 'Macrocytosis has a broad differential. More than one cell line is affected, so avoid anchoring on alcohol without considering other causes.' },
+          { prompt: 'What is the safest interpretation of the exertional chest discomfort?', options: ['Do not attribute it to anaemia alone: assess the chest symptoms promptly on their own merits', 'It is explained by the MCV and needs no further assessment', 'Only repeat the FBC in six months'], answer: 0, feedback: 'Anaemia can worsen myocardial oxygen supply, but chest discomfort may have a separate important cause. Current, severe, rest or unstable chest pain needs urgent/emergency assessment.' }
+        ]
+      },
+      {
+        id: 'case4', kind: 'Case 4 · Change in bowel habit', title: 'Paul, 66',
+        intro: 'Paul reports fatigue, a recent change in bowel habit and unintentional weight loss. He has not noticed obvious bleeding. A close relative had bowel cancer.',
+        case: { tags: ['Fatigue', 'Change in bowel habit', 'Weight loss'], labs: [
+          ['Hb', '100', '130–170', 'g/L', 'low'], ['Red cell count', '4.1', '4.5–6.5', '×10¹²/L', 'low'], ['Haematocrit', '0.31', '0.40–0.52', 'L/L', 'low'], ['MCV', '76', '80–96', 'fL', 'low'], ['MCH', '24', '27–33', 'pg', 'low'], ['Platelets', '500', '150–400', '×10⁹/L', 'high'], ['Ferritin', '6', '15–300', 'µg/L', 'low']
+        ]},
+        questions: [
+          { prompt: 'What is the leading interpretation of the blood results?', options: ['Iron-deficiency anaemia; in an older man without an obvious source, occult blood loss must be considered', 'The raised platelets prove a blood cancer', 'The low MCV establishes that the cause is dietary'], answer: 0, feedback: 'The low ferritin supports iron deficiency. In men and postmenopausal women, unexplained IDA needs appropriate investigation for a cause, including gastrointestinal pathology.' },
+          { prompt: 'What is an appropriate next step in the suspected colorectal cancer pathway?', options: ['Offer quantitative FIT to guide referral; a result ≥10 µg Hb/g faeces should prompt suspected cancer pathway referral', 'Reassure if there is no visible blood', 'Wait for iron treatment to fail before considering investigation'], answer: 0, feedback: 'NICE NG12 recommends FIT for adults with iron-deficiency anaemia to guide suspected colorectal cancer referral. If FIT is below threshold or not returned, safety-net; do not delay referral when strong clinical concern persists.' },
+          { prompt: 'Which conclusion best shows safe clinical reasoning?', options: ['IDA is a working diagnosis; the cause is not yet known, and the red flags make prompt investigation important', 'A positive family history confirms cancer', 'A negative FIT would always end the investigation'], answer: 0, feedback: 'Separate the syndrome (iron-deficiency anaemia) from its cause. Use the whole clinical picture and safety-net according to guidance.' }
+        ]
+      },
+      {
+        id: 'reflection', kind: 'Wrap-up · 4 minutes', title: 'Make your reasoning visible',
+        intro: 'Across all four cases, return to the same questions. You do not need to name a rare diagnosis to reason well.',
+        reflect: true,
+        prompts: ['What is the problem representation: who is the person, what is changing, and what is the key finding?', 'Which diagnosis is most likely, and which alternative would be unsafe to miss?', 'What further history, examination or test would most change your view?', 'What needs prompt action, and what safety-netting would you explain?'],
+        references: [
+          ['NICE NG12: Suspected cancer — recommendations organised by site of cancer', 'https://www.nice.org.uk/guidance/ng12/chapter/recommendations-organised-by-site-of-cancer', 'Colorectal cancer: FIT in adults with iron-deficiency anaemia; referral and safety-netting recommendations.'],
+          ['NICE NG239: Vitamin B12 deficiency in over 16s', 'https://www.nice.org.uk/guidance/ng239/chapter/recommendations', 'Recognition, testing and management. Absence of anaemia or macrocytosis does not rule out B12 deficiency.'],
+          ['British Society of Gastroenterology: Guidelines for the management of iron deficiency anaemia in adults', 'https://www.bsg.org.uk/clinical-resource/guidelines-iron-deficiency-anaemia-in-adults/', 'Updated guidance on confirming iron deficiency, assessing causes and investigating unexplained IDA.'],
+          ['Newcastle University A100 Case 4 seminar: Diagnosing anaemia, version 3.0 (3 December 2026)', '', 'Session cases and original learning outcome.']
+        ]
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    }
+    function currentStep() { return steps[state.step]; }
+    function updateProgress() {
+      const active = state.started;
+      progressWrap.hidden = !active;
+      if (!active) return;
+      const step = currentStep();
+      progress.value = Math.round(((state.step + 1) / steps.length) * 100);
+      progressText.textContent = `Activity ${state.step + 1} of ${steps.length}: ${step.title}`;
+      modeText.textContent = state.mode === 'group' ? 'Group device' : 'Individual device';
+    }
+    function renderWelcome() {
+      progressWrap.hidden = true;
+      screen.innerHTML = `
+        <article class="card">
+          <p class="eyebrow">A100 · Case 4 · 60 minute seminar</p>
+          <h1 tabindex="-1">Diagnosing anaemia</h1>
+          <p class="lead">Practise using symptoms, history and blood results to build and refine a differential diagnosis.</p>
+          <div class="intro-grid">
+            <div>
+              <h2>Today’s learning outcome</h2>
+              <p><strong>Apply the principles of clinical reasoning in formulating a differential diagnosis in a person with symptoms suggestive of anaemia.</strong></p>
+              <h3>How to work through the cases</h3>
+              <ol class="outcomes">
+                <li>Notice the person’s symptoms and relevant context.</li>
+                <li>Interpret the FBC pattern and related tests.</li>
+                <li>State what fits, what does not, and what you would investigate next.</li>
+              </ol>
+            </div>
+            <aside class="info-box">
+              <p><strong>For Year 1</strong></p>
+              <p>You have covered cardiovascular and renal topics. You are not expected to diagnose every rare cause. Focus on clear, safe reasoning.</p>
+              <p><strong>Suggested seminar use</strong></p>
+              <p>Work in groups of 3–4. Allow about 35–40 minutes for the activities, then discuss the cases and take-home points with your tutor.</p>
+            </aside>
+          </div>
+          <fieldset>
+            <legend>How will you use this activity?</legend>
+            <div class="mode-options">
+              <label class="mode-option"><input type="radio" name="mode" value="group" checked><span><strong>One shared device per group</strong><span>Discuss each choice together and enter a group answer.</span></span></label>
+              <label class="mode-option"><input type="radio" name="mode" value="individual"><span><strong>Each student on their own device</strong><span>Think first, then compare your reasoning with the group.</span></span></label>
+            </div>
+          </fieldset>
+          <div class="callout"><strong>Clinical note</strong><p>These cases support learning. In practice, interpret results using the person’s situation, the laboratory’s reference ranges and current local pathways.</p></div>
+          <div class="button-row"><span class="notice">No login or personal information is needed.</span><div class="right"><button class="primary" data-action="start">Begin activity</button></div></div>
+        </article>`;
+    }
+    function renderQuestion(q, qi, step) {
+      const key = `${step.id}-${qi}`;
+      const chosen = state.selections[key];
+      const checked = Boolean(state.checked[key]);
+      const options = q.options.map((option, i) => `
+        <label class="answer-option">
+          <input type="radio" name="${escapeHtml(key)}" value="${i}" ${chosen === i ? 'checked' : ''} ${checked ? 'disabled' : ''}>
+          <span>${escapeHtml(option)}</span>
+        </label>`).join('');
+      const feedback = checked ? (chosen === q.answer
+        ? `<div class="feedback correct" role="status"><strong>Good reasoning</strong>${escapeHtml(q.feedback)}</div>`
+        : `<div class="feedback incorrect" role="status"><strong>Review the pattern</strong>${escapeHtml(q.feedback)}</div>`) : '';
+      return `<fieldset class="question"><legend>${escapeHtml(q.prompt)}</legend><div class="options">${options}</div>${feedback}</fieldset>`;
+    }
+    function renderCase(caseData) {
+      const tags = caseData.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('');
+      const rows = caseData.labs.map(([name, result, range, unit, status]) => {
+        const statusText = status === 'low' ? 'Low' : status === 'high' ? 'High' : status === 'normal' ? 'Within range' : status === 'at lower limit' ? 'At lower limit' : '';
+        const cls = status === 'low' ? 'lab-low' : status === 'high' ? 'lab-high' : '';
+        return `<tr><th scope="row">${escapeHtml(name)}</th><td class="${cls}">${escapeHtml(result)}${statusText ? ` · ${statusText}` : ''}</td><td>${escapeHtml(range)}</td><td>${escapeHtml(unit)}</td></tr>`;
+      }).join('');
+      return `<div class="case-banner" aria-label="Presenting symptoms">${tags}</div><p>${escapeHtml(caseData.description || '')}</p><h3>FBC and related tests</h3><div class="table-wrap"><table class="lab-table"><caption>Illustrative results. Reference intervals are examples; laboratories and individuals differ.</caption><thead><tr><th scope="col">Component</th><th scope="col">Result</th><th scope="col">Example reference interval</th><th scope="col">Unit</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    function renderStep() {
+      updateProgress();
+      const step = currentStep();
+      const backDisabled = state.step === 0;
+      const allChecked = !step.questions || step.questions.every((_, qi) => state.checked[`${step.id}-${qi}`]);
+      const questions = (step.questions || []).map((q, qi) => renderQuestion(q, qi, step)).join('');
+      const caseBlock = step.case ? renderCase(step.case) : '';
+      const reflection = step.reflect ? `
+        <div class="reasoning-prompt"><h3>Discuss together</h3><ol>${step.prompts.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol></div>
+        <h3>Sources and further reading</h3><ol class="reference-list">${step.references.map(([title, url, note]) => `<li>${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>` : `<strong>${escapeHtml(title)}</strong>`}<small>${escapeHtml(note)}</small></li>`).join('')}</ol>
+        <div class="callout success"><strong>Take-home approach</strong><p>Describe the pattern, make a short differential, look for the cause, check for urgent features, and explain what would change your plan.</p></div>` : '';
+      screen.innerHTML = `
+        <article class="card">
+          <div class="step-title"><div><p class="eyebrow">${escapeHtml(step.kind)}</p><h2 tabindex="-1">${escapeHtml(step.title)}</h2></div><span class="kind">${state.mode === 'group' ? 'Discuss as a group' : 'Think, then compare'}</span></div>
+          <p class="lead">${escapeHtml(step.intro)}</p>
+          ${caseBlock}
+          ${questions}
+          ${reflection}
+          <div class="button-row">
+            <button class="secondary" data-action="back" ${backDisabled ? 'disabled' : ''}>Previous</button>
+            <div class="right">
+              ${step.questions && !allChecked ? `<button class="primary" data-action="check">Check answers</button>` : ''}
+              <button class="primary" data-action="next">${state.step === steps.length - 1 ? 'Finish' : 'Continue'}</button>
+            </div>
+          </div>
+          <p class="notice">${state.mode === 'group' ? 'Choose one response after everyone has had a chance to contribute.' : 'Commit to an answer before you compare your reasoning with others.'}</p>
+        </article>`;
+    }
+    function renderFinished() {
+      updateProgress();
+      progress.value = 100;
+      screen.innerHTML = `
+        <article class="card">
+          <p class="eyebrow">Seminar activity complete</p>
+          <h2 tabindex="-1">Reasoning is a process, not a label.</h2>
+          <p class="lead">You have practised moving from symptoms to a blood-count pattern, then asking what explanation fits and what needs further attention.</p>
+          <ul class="result-list">
+            <li>Anaemia is a finding. Use the haemoglobin concentration and the relevant laboratory range.</li>
+            <li>MCV helps organise the differential, but it does not identify the cause on its own.</li>
+            <li>Ferritin is useful for iron stores, but inflammation can make it appear normal or raised.</li>
+            <li>B12 deficiency may occur without macrocytosis or anaemia; neurological symptoms matter.</li>
+            <li>Do not let a plausible explanation or a single test result obscure red flags.</li>
+          </ul>
+          <div class="callout warning"><strong>Check your understanding with the tutor</strong><p>Which clue most changed your differential in each case? What would be the risk of anchoring on the first plausible explanation?</p></div>
+          <div class="button-row"><button class="secondary" data-action="back">Review previous activity</button><div class="right"><button class="primary" data-action="restart">Start again</button></div></div>
+        </article>`;
+    }
+    function render() {
+      if (!state.started) return renderWelcome();
+      if (state.step >= steps.length) return renderFinished();
+      renderStep();
+    }
+    screen.addEventListener('change', event => {
+      const el = event.target;
+      if (el.matches('input[type="radio"][name]')) state.selections[el.name] = Number(el.value);
+    });
+    screen.addEventListener('click', event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const action = button.dataset.action;
+      const step = currentStep();
+      if (action === 'start') {
+        state.mode = document.querySelector('input[name="mode"]:checked')?.value || 'group';
+        state.started = true; state.step = 0; render();
+      } else if (action === 'check') {
+        const missing = [];
+        step.questions.forEach((_, qi) => {
+          const key = `${step.id}-${qi}`;
+          if (typeof state.selections[key] !== 'number') missing.push(qi + 1);
+        });
+        if (missing.length) {
+          const first = screen.querySelector(`input[name="${step.id}-${missing[0] - 1}"]`);
+          const fieldset = first?.closest('fieldset');
+          if (fieldset) {
+            fieldset.insertAdjacentHTML('afterbegin', '<p class="feedback incorrect" role="alert"><strong>Choose an answer first</strong>Select one response for each question, then check again.</p>');
+            first.focus();
+          }
+          return;
+        }
+        step.questions.forEach((_, qi) => { state.checked[`${step.id}-${qi}`] = true; });
+        render();
+        screen.querySelector('[data-action="next"]')?.focus();
+      } else if (action === 'next') {
+        if (step.questions && !step.questions.every((_, qi) => state.checked[`${step.id}-${qi}`])) {
+          screen.querySelector('[data-action="check"]')?.focus();
+          return;
+        }
+        state.step += 1; render();
+        screen.querySelector('h1, h2')?.focus();
+      } else if (action === 'back') {
+        state.step = Math.max(0, state.step - 1); render();
+        screen.querySelector('h1, h2')?.focus();
+      } else if (action === 'restart') {
+        state.started = false; state.step = 0; state.checked = Object.create(null); state.selections = Object.create(null); render();
+        document.querySelector('h1')?.focus?.();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
