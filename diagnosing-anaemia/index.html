@@ -295,6 +295,12 @@
       const active = state.started;
       progressWrap.hidden = !active;
       if (!active) return;
+      if (state.step >= steps.length) {
+        progress.value = 100;
+        progressText.textContent = 'Activity complete';
+        modeText.textContent = state.mode === 'group' ? 'Group device' : 'Individual device';
+        return;
+      }
       const step = currentStep();
       progress.value = Math.round(((state.step + 1) / steps.length) * 100);
       progressText.textContent = `Activity ${state.step + 1} of ${steps.length}: ${step.title}`;
